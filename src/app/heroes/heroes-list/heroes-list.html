@@ -1,0 +1,116 @@
+<div class="dragonball-container">
+  <div class="header">
+    <h1>⚡ HÉROES DE DRAGON BALL ⚡</h1>
+  </div>
+
+  <!-- Filtros -->
+  <div class="filters-container">
+    <div class="filter-group">
+      <label>Buscar por Nombre:</label>
+      <!-- MODIFICADO: Contenedor con el input y el botón -->
+      <div style="display: flex; gap: 10px; width: 100%;">
+        <input type="text" placeholder="Ej. Goku" [(ngModel)]="listFilter" (keyup.enter)="aplicarFiltros()" style="flex: 1;">
+        <!-- MODIFICADO: Botón con validación de carga -->
+        <button class="btn-search" (click)="aplicarFiltros()" [disabled]="loading">
+          {{ loading ? 'Buscando...' : 'Buscar' }}
+        </button>
+      </div>
+    </div>
+    
+    <div class="filter-group">
+      <label>Raza:</label>
+      <select [(ngModel)]="filtroRace" (change)="aplicarFiltros()" [disabled]="loading">
+        <option value="">Todas las razas</option>
+        <option value="Saiyan">Saiyajin</option>
+        <option value="Human">Humano</option>
+        <option value="Namekian">Namekiano</option>
+        <option value="Majin">Majin</option>
+        <option value="Frieza Race">Raza Freezer</option>
+        <option value="Android">Androide</option>
+        <option value="God">Dios</option>
+        <option value="Angel">Ángel</option>
+        <option value="Evil">Malvado</option>
+        <option value="Unknown">Desconocido</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Género:</label>
+      <select [(ngModel)]="filtroGender" (change)="aplicarFiltros()" [disabled]="loading">
+        <option value="">Todos los géneros</option>
+        <option value="Male">Masculino</option>
+        <option value="Female">Femenino</option>
+        <option value="Unknown">Desconocido</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Afiliación:</label>
+      <select [(ngModel)]="filtroAffiliation" (change)="aplicarFiltros()" [disabled]="loading">
+        <option value="">Todas las afiliaciones</option>
+        <option value="Z Fighter">Guerrero Z</option>
+        <option value="Red Ribbon Army">Ejército de la Cinta Roja</option>
+        <option value="Army of Frieza">Ejército de Freezer</option>
+        <option value="Villain">Villano</option>
+        <option value="Other">Otro</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Mensajes de Carga y Error -->
+  <div *ngIf="loading" class="loading">Cargando personajes...</div>
+  <div *ngIf="error" class="error-msg">{{ error }}</div>
+
+  <!-- LISTA DE TARJETAS (Reemplaza la tabla) -->
+  <div class="heroes-grid" *ngIf="!loading && heroes.length > 0">
+    <div class="hero-card" *ngFor="let heroe of heroes">
+      
+      <!-- Lado Izquierdo: Imagen Grande -->
+      <div class="hero-image-container">
+        <img [src]="heroe.image" [alt]="heroe.name" class="hero-img"
+             (error)="heroe.image = 'https://dragonball-api.com/characters/goku_normal.webp'">
+      </div>
+
+      <!-- Lado Derecho: Información Vertical -->
+      <div class="hero-info">
+        <h2 class="hero-name">{{ heroe.name }}</h2>
+        
+        <div class="info-row">
+          <span class="info-label">Raza:</span>
+          <span class="info-value">{{ heroe.race }}</span>
+        </div>
+        
+        <div class="info-row">
+          <span class="info-label">Género:</span>
+          <span class="info-value">{{ heroe.gender }}</span>
+        </div>
+        
+        <div class="info-row">
+          <span class="info-label">Ki Base:</span>
+          <span class="info-value">{{ heroe.ki }}</span>
+        </div>
+        
+        <div class="info-row">
+          <span class="info-label">Ki Máximo:</span>
+          <span class="info-value">{{ heroe.maxKi }}</span>
+        </div>
+        
+        <div class="info-row">
+          <span class="info-label">Afiliación:</span>
+          <span class="info-value">{{ heroe.affiliation }}</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Mensaje cuando no hay resultados -->
+  <div *ngIf="!loading && heroes.length === 0 && !error" class="no-results">
+    No se encontraron personajes con esos filtros.
+  </div>
+
+  <!-- Paginación -->
+  <div class="pagination" *ngIf="!listFilter && !filtroRace && !filtroGender && !filtroAffiliation && totalPages > 1">
+    <button (click)="cambiarPagina(-1)" [disabled]="currentPage === 1 || loading">« Anterior</button>
+    <span>Página {{ currentPage }} de {{ totalPages }}</span>
+    <button (click)="cambiarPagina(1)" [disabled]="currentPage === totalPages || loading">Siguiente »</button>
+  </div>
+</div>
